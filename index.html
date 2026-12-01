@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cobre hoy</title>
+<meta name="description" content="Precio del cobre y del sulfato de cobre, al día.">
+<meta name="theme-color" content="#0f3b34">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cobre hoy">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Big+Shoulders+Display:wght@700;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a price board you check every day: the number first, few words, plain Spanish.
+   IDEA: the stamped copper price plate of a metal yard on a verdigris wall, and beside it a plate of blue vitriol (copper sulfate).
+   PICTURE: a copper plate with today's pesos per kilo; a blue sulfate plate with the purchase formula result and its receipt.
+   COLOUR and TYPE: patina green field, copper and vitriol blue plates, light patina up, coral down; Big Shoulders Display + Barlow.
+   LAYOUT: phone first: finding, copper plate, figures, sulfate link, chart; then sulfate formula, calculator, sources. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#ffffff,#0c1816);--ink:light-dark(#13201d,#e5eeeb);--muted:light-dark(#566763,#9db1ab);
+ --line:light-dark(#dfe6e4,#24362f);--card:light-dark(#f3f6f5,#14251f);--cu-text:light-dark(#9c4b1b,#f0a46b);
+ --field:light-dark(#0f3b34,#0a2622);--field-ink:#ecf7f3;--field-muted:#a9cfc3;--field-line:rgba(236,247,243,.18);
+ --cu:#c46a32;--cu-hi:#efa56c;--cu-lo:#8e4419;--plate-ink:#2b1408;--up:#8ff0d0;--down:#ffb199;
+ --sband:light-dark(#eef5ff,#0d1a2c);--vit-text:light-dark(#1450b8,#83c8ff);--sline:light-dark(#d3e2f6,#22344f);
+ --disp:"Big Shoulders Display",Oswald,"Arial Narrow","Roboto Condensed",sans-serif}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,"Helvetica Neue",Arial,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.fig{position:relative;min-height:220px}.fig>svg{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
+.scroll{overflow-x:auto}html{scroll-padding-top:16px;scroll-behavior:smooth}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--field);color:var(--field-ink);padding-top:max(clamp(18px,3vw,44px),calc(env(safe-area-inset-top) + 12px))}
+.install{display:flex;align-items:center;gap:8px;margin:0 0 14px;padding:6px 6px 6px 14px;border-radius:12px;background:rgba(236,247,243,.12);font-size:15px}
+.install span{flex:1}
+.install .x{min-width:44px;min-height:44px;border:0;background:transparent;color:var(--field-ink);font-size:26px;line-height:1;cursor:pointer}
+.status{display:flex;align-items:center;gap:8px;margin:0;font-size:14px;color:var(--field-muted);min-height:24px}
+.status::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor;flex:none}
+.status[data-s=ok]{color:var(--up)}.status[data-s=warn]{color:#ffd58a}.status[data-s=err]{color:var(--down)}
+h1{font:800 clamp(32px,8vw,52px)/1.05 var(--disp);margin:10px 0 6px;text-wrap:balance}
+h2{font:800 clamp(26px,5vw,34px)/1.1 var(--disp);margin:0 0 6px;text-wrap:balance}
+.sub{margin:0 0 20px;color:var(--field-muted)}
+.grid{display:grid;gap:clamp(20px,3vw,44px)}
+@media(min-width:760px){.grid{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);align-items:start}}
+.plate,.splate{position:relative;border-radius:18px;padding:22px 20px 16px}
+.plate{color:var(--plate-ink);background:radial-gradient(120% 80% at 12% 0%,rgba(255,228,200,.6),transparent 55%),linear-gradient(135deg,var(--cu-hi) 0%,var(--cu) 42%,var(--cu-lo) 80%,#c47844 100%);
+ box-shadow:inset 0 1px 0 rgba(255,238,218,.75),inset 0 -3px 0 rgba(60,20,4,.35),0 16px 32px rgba(0,0,0,.3)}
+.splate{color:#fff;background:radial-gradient(110% 90% at 88% 0%,rgba(200,240,255,.55),transparent 55%),linear-gradient(140deg,#4cb8ff 0%,#1f6fe0 46%,#123c96 100%);
+ box-shadow:inset 0 1px 0 rgba(220,244,255,.7),inset 0 -3px 0 rgba(5,20,60,.35),0 16px 32px rgba(10,30,80,.25)}
+.plate::before,.plate::after,.splate::before,.splate::after{content:"";position:absolute;top:12px;width:10px;height:10px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffe1c4,#7a3a15 72%)}
+.splate::before,.splate::after{background:radial-gradient(circle at 35% 35%,#e6f6ff,#123c96 72%)}
+.plate::before,.splate::before{left:12px}.plate::after,.splate::after{right:12px}
+.big{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.num{font:900 clamp(76px,25vw,132px)/.88 var(--disp);white-space:nowrap;text-shadow:0 1px 0 rgba(255,224,192,.6),0 -1px 0 rgba(70,25,5,.35)}
+.splate .num{font-size:clamp(68px,21vw,116px);text-shadow:0 1px 0 rgba(0,20,70,.4)}
+.num small{font-size:.48em;vertical-align:.7em;margin-right:3px}
+.num.stamp{animation:stamp .5s cubic-bezier(.2,.9,.3,1.25)}
+@keyframes stamp{from{transform:scale(1.07);opacity:.35}to{transform:none;opacity:1}}
+.unit{font-weight:700;font-size:19px;line-height:1.1;padding-bottom:12px}
+.plate-row{display:flex;justify-content:space-between;align-items:center;gap:10px 14px;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px solid rgba(60,20,4,.28);font-size:17px}
+.splate .plate-row{border-top-color:rgba(255,255,255,.32)}
+.plate-row b{font-size:23px;white-space:nowrap}
+.chip{display:inline-flex;align-items:center;padding:6px 13px;border-radius:999px;background:rgba(27,12,4,.84);color:var(--up);font-weight:700;white-space:nowrap}
+.chip.down{color:var(--down)}.chip.flat{color:#f3e6da}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:18px;border-top:1px solid var(--field-line)}
+.stats>div{padding:12px 0 2px}.stats>div+div{padding-left:16px;border-left:1px solid var(--field-line)}
+.k,.s{display:block;font-size:14px;color:var(--field-muted)}
+.stats b{display:block;font:800 27px/1.15 var(--disp);white-space:nowrap}
+.slink{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 12px;margin-top:18px;padding:14px 16px;border-radius:14px;text-decoration:none;color:#fff;
+ background:linear-gradient(140deg,#3aa8ff 0%,#1f6fe0 52%,#163f9c 100%);box-shadow:inset 0 1px 0 rgba(210,240,255,.6),0 10px 24px rgba(0,0,0,.25)}
+.slink span{grid-column:1;font-size:14px;color:#dceeff}
+.slink b{grid-column:1;font:800 32px/1.1 var(--disp);white-space:nowrap}
+.slink em{grid-column:2;grid-row:1/4;font-style:normal;font-weight:700;white-space:nowrap}
+.ch-head{display:flex;justify-content:space-between;align-items:baseline;gap:4px 12px;flex-wrap:wrap;margin-bottom:6px}
+.ch-head h2{font-size:26px;margin:0}
+.gl{stroke:var(--field-line)}.yl,.xl{fill:var(--field-muted);font:500 13px Barlow,Arial,sans-serif}
+.ln{fill:none;stroke:#f2a66c;stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+.dot{fill:#f2a66c;stroke:var(--field);stroke-width:3}.hl{stroke:#ecf7f3;stroke-opacity:.55;stroke-dasharray:3 4}
+.tip{position:absolute;left:0;top:0;pointer-events:none;background:#06140f;color:#ecf7f3;border:1px solid var(--field-line);padding:5px 10px;border-radius:8px;font-size:14px;white-space:nowrap;transform:translate(-50%,-130%);opacity:0;transition:opacity .15s}
+.range{display:flex;justify-content:space-between;gap:4px 12px;flex-wrap:wrap;font-size:14px;color:var(--field-muted);margin-top:4px}
+.sband{background:var(--sband)}
+.lead{margin:0 0 20px;color:var(--muted);max-width:62ch}
+.lock{max-width:560px;padding:18px;border:1px solid var(--sline);border-radius:16px;background:var(--bg);margin-bottom:8px}
+.lock p{margin:0 0 12px}
+.sgrid{display:grid;gap:24px}
+@media(min-width:760px){.sgrid{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:start}}
+.line{margin:12px 0 0}
+.receipt{width:100%;border-collapse:collapse;font-size:15px}
+.receipt td{padding:10px 0;border-bottom:1px solid var(--sline);vertical-align:top}
+.receipt td:last-child{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:600;padding-left:12px}
+.receipt small{display:block;color:var(--muted);font-size:13px}
+.receipt tr:last-child td{border-bottom:0;font-size:18px;font-weight:700;color:var(--vit-text)}
+details{margin-top:14px;border:1px solid var(--sline);border-radius:12px;padding:0 14px;background:var(--bg)}
+summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600}
+.days{width:100%;border-collapse:collapse;font-size:14px;margin-bottom:12px;font-variant-numeric:tabular-nums}
+.days th,.days td{padding:7px 4px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.days th{font-weight:600;color:var(--muted)}
+.days th:first-child,.days td:first-child{text-align:left}
+.days tfoot td{font-weight:700;border-bottom:0}
+.cfg{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:4px 14px;padding-bottom:14px}
+.step{display:flex;align-items:center;gap:6px}
+.step button,.presets button,.ghost{min-height:44px;min-width:44px;padding:0 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:600 16px Barlow,Arial,sans-serif;cursor:pointer}
+.step output{min-width:2.4em;text-align:center;font:700 20px Barlow,Arial,sans-serif}
+.chk{display:flex;align-items:center;gap:10px;font-weight:500;margin:8px 0}
+.chk input{width:22px;height:22px;accent-color:#1f6fe0}
+.qout{font:800 30px/1.1 var(--disp);color:var(--vit-text);white-space:nowrap}
+.cgrid{display:grid;gap:18px}
+@media(min-width:760px){.cgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:end}}
+label{display:block;font-weight:600;margin:10px 0 8px}
+.inrow{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+input[type=text]{font:600 20px Barlow,Arial,sans-serif;padding:8px 14px;min-height:50px;width:7.5em;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+.cfg input[type=text]{width:100%;font-size:18px;min-height:46px}
+.lock input[type=text]{width:13em;max-width:100%;font-size:18px}
+input[aria-invalid=true]{border-color:#d9452b}
+.presets{display:flex;gap:8px;flex-wrap:wrap}
+.presets button{border-radius:999px;min-width:54px}
+.presets button[aria-pressed=true]{border-color:var(--cu-text);color:var(--cu-text)}
+input:focus-visible,button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--cu);outline-offset:2px}
+.result{font:900 clamp(48px,13vw,76px)/1 var(--disp);color:var(--cu-text);white-space:nowrap}
+.note{color:var(--muted);font-size:15px;margin:6px 0 0;max-width:68ch}
+.about{border-top:1px solid var(--line);padding-bottom:max(clamp(28px,4vw,64px),calc(env(safe-area-inset-bottom) + 20px))}.about p{max-width:68ch;margin:8px 0}
+.actions{display:flex;gap:12px 20px;flex-wrap:wrap;align-items:center;margin:16px 0 8px}
+.btn{min-height:44px;padding:0 20px;border-radius:12px;border:0;background:light-dark(#0f3b34,#efa56c);color:light-dark(#ecf7f3,#2b1408);font:600 16px Barlow,Arial,sans-serif;cursor:pointer}
+.top .btn{background:#efa56c;color:#2b1408;min-height:40px;padding:0 14px}
+.btn[disabled]{opacity:.45;cursor:default}
+a{color:var(--cu-text);font-weight:600}
+@media(prefers-reduced-motion:reduce){.num.stamp{animation:none}.tip{transition:none}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="band top">
+ <div class="wrap">
+  <div class="install" id="install" hidden><span id="installText"></span><button type="button" class="btn" id="installBtn" hidden>Instalar</button><button type="button" class="x" id="installClose" aria-label="Cerrar aviso">×</button></div>
+  <p class="status" id="status" data-s="wait" role="status" aria-live="polite">Cargando…</p>
+  <h1 id="title">El cobre hoy</h1>
+  <p class="sub" id="sub"></p>
+  <div class="grid">
+   <div>
+    <div class="plate">
+     <div class="big"><span class="num" id="num"><small>$</small><span id="mxkg">—</span></span><span class="unit">pesos<br>por kilo</span></div>
+     <div class="plate-row"><span><b id="usdlb">—</b> por libra</span><span class="chip flat" id="chip">—</span></div>
+    </div>
+    <div class="stats">
+     <div><span class="k">Bolsa de Londres (LME)</span><b id="lme">—</b><span class="s" id="lmed"></span></div>
+     <div><span class="k">Dólar</span><b id="fx">—</b><span class="s" id="fxd"></span></div>
+    </div>
+    <a class="slink" href="#sulfato"><span>Sulfato de cobre (compra)</span><b id="slinkVal">—</b><span id="slinkSub">por kilo</span><em>Ver cálculo ↓</em></a>
+   </div>
+   <div>
+    <div class="ch-head"><h2>Últimas semanas</h2><span class="s">Dólares por libra · toca para ver cada día</span></div>
+    <div class="fig" id="fig"><svg id="chart" role="img" aria-label="Gráfica del precio del cobre"></svg><div class="tip" id="tip"></div></div>
+    <div class="range"><span id="hi"></span><span id="lo"></span></div>
+   </div>
+  </div>
+ </div>
+</header>
+<section class="band sband" id="sulfato">
+ <div class="wrap">
+  <h2>Precio de compra del sulfato de cobre</h2>
+  <p class="lead" id="sLead"></p>
+  <div class="lock" id="lock" hidden>
+   <p><b>Este cálculo es solo para el equipo.</b> Escribe la clave del equipo una vez y quedará guardada en este celular.</p>
+   <form id="lockForm" class="inrow"><input id="passIn" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="clave del equipo" aria-label="Clave del equipo"><button class="btn" type="submit" id="passBtn">Desbloquear</button></form>
+   <p class="note" id="passMsg" role="status"></p>
+  </div>
+  <div class="sgrid" id="sBody">
+   <div>
+    <div class="splate">
+     <div class="big"><span class="num" id="sNum"><small>$</small><span id="sVal">—</span></span><span class="unit">pesos por kilo<br>de sulfato</span></div>
+     <div class="plate-row"><span>COMEX <b id="sCu">—</b></span><span>Dólar <b id="sTc">—</b></span></div>
+    </div>
+    <p class="line" id="sSpot"></p>
+    <p class="line" id="sVig" hidden></p>
+    <label for="kgS">¿Cuántos kilos de sulfato?</label>
+    <div class="inrow"><input id="kgS" type="text" inputmode="decimal" autocomplete="off" value="1000" aria-describedby="sQtyNote"><span class="qout" id="sQty">—</span></div>
+    <p class="note" id="sQtyNote"></p>
+   </div>
+   <div>
+    <table class="receipt" aria-label="Cálculo paso a paso"><tbody id="receipt"></tbody></table>
+    <details><summary>Ver los días que se promedian</summary>
+     <div class="scroll"><table class="days"><thead><tr><th>Fecha</th><th>COMEX US$/lb</th><th>Dólar DOF</th></tr></thead><tbody id="daysBody"></tbody><tfoot id="daysFoot"></tfoot></table></div>
+    </details>
+    <details><summary>Ajustar la fórmula</summary>
+     <div class="cfg">
+      <div><label id="nLbl">Últimos días del mes a promediar</label><div class="step" role="group" aria-labelledby="nLbl"><button type="button" id="nMinus" aria-label="Menos días">−</button><output id="nOut">15</output><button type="button" id="nPlus" aria-label="Más días">+</button></div></div>
+      <div><label for="fIn">Cobre en el sulfato (factor)</label><input id="fIn" type="text" inputmode="decimal" autocomplete="off"></div>
+      <div><label for="xIn">Costo de proceso (US$ por kilo)</label><input id="xIn" type="text" inputmode="decimal" autocomplete="off"></div>
+     </div>
+     <label class="chk"><input type="checkbox" id="tIn"> Usar promedios a 2 decimales, como en el Excel</label>
+     <p class="inrow"><button type="button" class="ghost" id="sReset">Volver a los valores iniciales</button><button type="button" class="ghost" id="sForget">Quitar la clave de este celular</button></p>
+    </details>
+   </div>
+  </div>
+  <p class="note">Cómo se calcula: se promedian el COMEX y el tipo de cambio FIX publicado en el DOF de los últimos 15 días del mes en curso, y se aplica la fórmula (factor de cobre × COMEX × 2.20462 + costo de proceso) × tipo de cambio.</p>
+ </div>
+</section>
+<section class="band calc">
+ <div class="wrap cgrid">
+  <div>
+   <h2>¿Cuánto vale tu cobre?</h2>
+   <label for="kg">¿Cuántos kilos tienes?</label>
+   <div class="inrow">
+    <input id="kg" type="text" inputmode="decimal" autocomplete="off" value="10" aria-describedby="calcNote">
+    <span class="presets" role="group" aria-label="Kilos rápidos"><button type="button" data-kg="1">1</button><button type="button" data-kg="10">10</button><button type="button" data-kg="50">50</button><button type="button" data-kg="100">100</button></span>
+   </div>
+  </div>
+  <div>
+   <div class="result" id="calcOut">—</div>
+   <p class="note" id="calcNote"></p>
+   <p class="note">Las recicladoras pagan menos que el precio internacional: úsalo como referencia.</p>
+  </div>
+ </div>
+</section>
+<section class="band about">
+ <div class="wrap">
+  <h2>Cómo se actualiza</h2>
+  <p>Todos los días, alrededor de la 1:40 pm, se cargan el cobre COMEX, el tipo de cambio FIX publicado en el DOF y el LME. La app los toma cada vez que la abres y, si no tienes internet, te muestra los últimos que guardó.</p>
+  <p id="upd"></p>
+  <p class="note" id="src"></p>
+  <div class="actions"><button type="button" class="btn" id="refresh">Actualizar</button><a href="https://mx.investing.com/commodities/copper">Ver el precio al minuto en Investing.com</a></div>
+  <p class="note">El cobre es el precio de referencia de los futuros COMEX, pasado a pesos con el tipo de cambio FIX. No es una oferta de compra.</p>
+ </div>
+</section>
+<script type="application/json" id="seed">{"v":1,"upd":"2026-12-01T13:46:00-06:00","h":[["2026-11-02",6.53],["2026-11-03",6.38],["2026-11-04",6.39],["2026-11-05",6.24],["2026-11-06",6.22],["2026-11-09",6.33],["2026-11-10",6.24],["2026-11-11",6.27],["2026-11-12",6.18],["2026-11-13",6.0905],["2026-11-16",6.0075],["2026-11-17",5.986],["2026-11-18",5.6685],["2026-11-19",5.6335],["2026-11-20",5.485],["2026-11-23",5.634],["2026-11-24",5.453],["2026-11-25",5.4215],["2026-11-26",5.364],["2026-11-27",5.6005],["2026-11-30",5.5455],["2026-12-01",5.5943]],"fxh":[["2026-11-13",18.6188],["2026-11-17",18.5525],["2026-11-18",18.4677],["2026-11-19",18.6723],["2026-11-20",19.027],["2026-11-23",19.0228],["2026-11-24",19.1648],["2026-11-25",19.3668],["2026-11-26",19.704],["2026-11-27",19.7203],["2026-11-30",19.6598],["2026-12-01",19.7268]],"lme":["2026-12-01",12265],"fx":["2026-12-01",19.7268],"src":"COMEX: Investing.com (Futuros cobre HGH7) · Dólar: DOF/Banxico · LME: Wallstreetcn/Longbridge (cierre 1-dic)"}</script>
+<script>
+{
+/* The team values of the purchase formula travel encrypted (AES-GCM, key from the team password with PBKDF2). */
+const ENC = {s: "x7MRZ6N/26GcV75nOUcqGw==", i: "AFn1RNyq/T4xwuub", c: "2A79IUTOYanUlgUetdZYRpXIzjyTmLDPT742HW033Ki140zyvLI="};
+const LB_PER_KG = 2.20462;
+const $ = id => document.getElementById(id);
+const DIAS = ["domingo","lunes","martes","miércoles","jueves","viernes","sábado"];
+const DC = ["dom","lun","mar","mié","jue","vie","sáb"];
+const MESES = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+const MC = ["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
+const nf = (v, d) => new Intl.NumberFormat("es-MX", {minimumFractionDigits: d, maximumFractionDigits: d}).format(v);
+const nfree = v => new Intl.NumberFormat("es-MX", {maximumFractionDigits: 4}).format(v);
+const isDate = s => typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s);
+const dObj = s => new Date(s + "T12:00:00Z");
+const longDate = s => { const t = dObj(s); return DIAS[t.getUTCDay()] + " " + t.getUTCDate() + " de " + MESES[t.getUTCMonth()]; };
+const shortDate = s => { const t = dObj(s); return DC[t.getUTCDay()] + " " + t.getUTCDate() + " " + MC[t.getUTCMonth()]; };
+const tinyDate = s => { const t = dObj(s); return t.getUTCDate() + " " + MC[t.getUTCMonth()]; };
+const todayMty = () => new Intl.DateTimeFormat("en-CA", {timeZone: "America/Monterrey"}).format(new Date());
+const daysBetween = (a, b) => Math.round((dObj(b) - dObj(a)) / 864e5);
+const stamp = t => isNaN(t) ? "" : new Intl.DateTimeFormat("es-MX", {timeZone: "America/Monterrey", weekday: "long", day: "numeric", month: "long", hour: "numeric", minute: "2-digit"}).format(t);
+const trunc2 = v => Math.floor(v * 100 + 1e-9) / 100;
+const num = s => { const r = String(s).trim().replace(",", "."); return r === "" ? NaN : Number(r); };
+const store = {
+  get(k) { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+  del(k) { try { localStorage.removeItem(k); } catch (e) {} }
+};
+
+function series(list, lo, hi, max) {
+  const seen = new Map();
+  if (Array.isArray(list)) for (const r of list) {
+    if (Array.isArray(r) && isDate(r[0])) { const v = Number(r[1]); if (isFinite(v) && v > lo && v < hi) seen.set(r[0], v); }
+  }
+  return [...seen.entries()].sort((a, b) => (a[0] < b[0] ? -1 : 1)).slice(-max);
+}
+function clean(d) {
+  if (!d || typeof d !== "object") return null;
+  const h = series(d.h, 0.5, 50, 120);
+  if (!h.length) return null;
+  const pair = (p, lo, hi) => (Array.isArray(p) && isDate(p[0]) && Number(p[1]) > lo && Number(p[1]) < hi ? [p[0], Number(p[1])] : null);
+  return {h, fxh: series(d.fxh, 5, 60, 120), lme: pair(d.lme, 1000, 100000), fx: pair(d.fx, 5, 60), upd: typeof d.upd === "string" ? d.upd : "", src: typeof d.src === "string" ? d.src.slice(0, 300) : ""};
+}
+const updMs = d => Date.parse(d && d.upd) || 0;
+const validP = p => p && typeof p === "object" && Number(p.f) > 0.1 && Number(p.f) < 0.4 && Number(p.x) >= 0 && Number(p.x) < 10;
+
+const SEED = clean(JSON.parse($("seed").textContent));
+let DATA = SEED, geo = null, SC = null, lastLoad = 0;
+const cached = clean(store.get("cobre:data"));
+if (cached && updMs(cached) > updMs(DATA)) DATA = cached;
+let P0 = validP(store.get("cobre:p0")) ? store.get("cobre:p0") : null;
+const SP = {d: 15, t: true, f: P0 ? Number(P0.f) : null, x: P0 ? Number(P0.x) : null};
+(() => {
+  const s = store.get("cobre:sulfato15");
+  if (!s) return;
+  if (Number.isInteger(s.d) && s.d >= 5 && s.d <= 25) SP.d = s.d;
+  if (typeof s.t === "boolean") SP.t = s.t;
+  if (P0 && Number(s.f) > 0.1 && Number(s.f) < 0.4) SP.f = Number(s.f);
+  if (P0 && Number(s.x) >= 0 && Number(s.x) < 10) SP.x = Number(s.x);
+})();
+
+function setStatus(kind, text) { const el = $("status"); el.dataset.s = kind; el.textContent = text; }
+function perKilo() { const last = DATA.h[DATA.h.length - 1]; return DATA.fx ? last[1] * LB_PER_KG * DATA.fx[1] : null; }
+
+function niceTicks(lo, hi, count) {
+  const raw = (hi - lo) / count, mag = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / mag;
+  const step = (f < 1.5 ? 1 : f < 3 ? 2 : f < 7 ? 5 : 10) * mag, out = [];
+  for (let v = Math.ceil(lo / step) * step; v <= hi + 1e-9; v += step) out.push(+v.toFixed(6));
+  return out;
+}
+function drawChart() {
+  const svg = $("chart"), W = svg.clientWidth, H = svg.clientHeight;
+  if (!W || !H) return;
+  const h = DATA.h.slice(-60), n = h.length, narrow = W < 520;
+  const pl = narrow ? 8 : 46, pr = 12, pt = 14, pb = 28;
+  let lo = Math.min(...h.map(r => r[1])), hi = Math.max(...h.map(r => r[1]));
+  const span = (hi - lo) || hi * 0.04 || 1; lo -= span * 0.15; hi += span * 0.15;
+  const X = i => pl + (n < 2 ? (W - pl - pr) / 2 : (i * (W - pl - pr)) / (n - 1));
+  const Y = v => pt + ((hi - v) * (H - pt - pb)) / (hi - lo);
+  const pts = h.map((r, i) => [X(i), Y(r[1])]);
+  const line = pts.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1)).join("");
+  const area = line + "L" + pts[n - 1][0].toFixed(1) + " " + (H - pb) + "L" + pts[0][0].toFixed(1) + " " + (H - pb) + "Z";
+  let g = "";
+  for (const t of niceTicks(lo, hi, 3)) {
+    const y = Y(t).toFixed(1);
+    g += `<line class="gl" x1="${pl}" x2="${W - pr}" y1="${y}" y2="${y}"/>`;
+    if (!narrow) g += `<text class="yl" x="${pl - 8}" y="${y}" text-anchor="end" dominant-baseline="middle">${nf(t, 2)}</text>`;
+  }
+  const marks = new Set([0, n - 1]); if (!narrow && n > 6) marks.add(Math.floor((n - 1) / 2));
+  for (const i of marks) {
+    const a = i === 0 && n > 1 ? "start" : i === n - 1 && n > 1 ? "end" : "middle";
+    g += `<text class="xl" x="${X(i).toFixed(1)}" y="${H - 8}" text-anchor="${a}">${tinyDate(h[i][0])}</text>`;
+  }
+  const lp = pts[n - 1];
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  svg.innerHTML = `<defs><linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#efa56c" stop-opacity=".42"/><stop offset="1" stop-color="#efa56c" stop-opacity="0"/></linearGradient></defs>${g}<path d="${area}" fill="url(#ga)"/><path class="ln" d="${line}"/><circle class="dot" cx="${lp[0].toFixed(1)}" cy="${lp[1].toFixed(1)}" r="5"/><g id="hov" style="display:none"><line id="hl" class="hl" y1="${pt}" y2="${H - pb}"/><circle id="hc" class="dot" r="5"/></g>`;
+  geo = {pts, W, h};
+  let iMax = 0, iMin = 0;
+  h.forEach((r, i) => { if (r[1] > h[iMax][1]) iMax = i; if (r[1] < h[iMin][1]) iMin = i; });
+  $("hi").textContent = "Máx. US$" + nf(h[iMax][1], 2) + " · " + tinyDate(h[iMax][0]);
+  $("lo").textContent = "Mín. US$" + nf(h[iMin][1], 2) + " · " + tinyDate(h[iMin][0]);
+  svg.setAttribute("aria-label", "Precio del cobre en dólares por libra, del " + longDate(h[0][0]) + " al " + longDate(h[n - 1][0]));
+}
+function hover(ev) {
+  if (!geo) return;
+  const svg = $("chart"), tip = $("tip"), x = ev.clientX - svg.getBoundingClientRect().left;
+  let best = 0, bd = Infinity;
+  geo.pts.forEach((p, i) => { const d = Math.abs(p[0] - x); if (d < bd) { bd = d; best = i; } });
+  const p = geo.pts[best], row = geo.h[best];
+  if (!row) return;
+  svg.querySelector("#hov").style.display = "";
+  const hl = svg.querySelector("#hl"); hl.setAttribute("x1", p[0]); hl.setAttribute("x2", p[0]);
+  const hc = svg.querySelector("#hc"); hc.setAttribute("cx", p[0]); hc.setAttribute("cy", p[1]);
+  tip.textContent = shortDate(row[0]) + " · US$" + nf(row[1], 2) + " por libra";
+  tip.style.opacity = "1";
+  const tw = tip.offsetWidth;
+  tip.style.left = Math.min(Math.max(p[0], tw / 2 + 4), geo.W - tw / 2 - 4) + "px";
+  tip.style.top = Math.max(p[1], 40) + "px";
+}
+function leave() { $("tip").style.opacity = "0"; const g = $("chart").querySelector("#hov"); if (g) g.style.display = "none"; }
+
+/* Sulfate: (factor × COMEX avg US$/lb × 2.20462 + process cost) × FIX DOF avg, over the last days of the month */
+function sulfCalc(rows, a, b) {
+  if (!rows.length) return null;
+  a = a || rows[0][0]; b = b || rows[rows.length - 1][0];
+  let fx = DATA.fxh.filter(r => r[0] >= a && r[0] <= b), fxFallback = false;
+  if (!fx.length && DATA.fx) { fx = [DATA.fx]; fxFallback = true; }
+  if (!fx.length) return null;
+  const cuAvg = rows.reduce((s, r) => s + r[1], 0) / rows.length;
+  const tcAvg = fx.reduce((s, r) => s + r[1], 0) / fx.length;
+  const cu = SP.t ? trunc2(cuAvg) : cuAvg, tc = SP.t ? trunc2(tcAvg) : tcAvg;
+  const kgCu = cu * LB_PER_KG, part = kgCu * SP.f, usd = part + SP.x;
+  return {a, b, rows, fx, fxFallback, cuAvg, tcAvg, cu, tc, kgCu, part, usd, mxn: usd * tc};
+}
+const ymd = (y, m, d) => y + "-" + String(m).padStart(2, "0") + "-" + String(d).padStart(2, "0");
+function monthWindow(y, m) {
+  const last = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  return {a: ymd(y, m, Math.max(1, last - SP.d + 1)), b: ymd(y, m, last), name: MESES[m - 1]};
+}
+function windowRows(w) { return DATA.h.filter(r => r[0] >= w.a && r[0] <= w.b); }
+function td(text, small) {
+  const c = document.createElement("td"); c.textContent = text;
+  if (small) { const s = document.createElement("small"); s.textContent = small; c.appendChild(s); }
+  return c;
+}
+function renderSulfate(animate) {
+  const h = DATA.h, today = todayMty(), y = Number(today.slice(0, 4)), m = Number(today.slice(5, 7));
+  const cur = monthWindow(y, m), prev = monthWindow(m === 1 ? y - 1 : y, m === 1 ? 12 : m - 1);
+  const curRows = windowRows(cur), prevRows = windowRows(prev);
+  const w = curRows.length ? cur : prev, rows = curRows.length ? curRows : prevRows;
+  const dayOf = s => dObj(s).getUTCDate();
+  const locked = !P0;
+  $("lock").hidden = !locked; $("sBody").hidden = locked;
+  $("nOut").textContent = String(SP.d);
+  let lead = rows.length
+    ? `Promedio de los últimos ${SP.d} días de ${w.name} (del ${dayOf(w.a)} al ${dayOf(w.b)}): ${rows.length} días con precio COMEX y ${DATA.fxh.filter(r => r[0] >= w.a && r[0] <= w.b).length} con tipo de cambio.`
+    : `Todavía no hay datos de los últimos ${SP.d} días de ${prev.name}.`;
+  if (rows.length && curRows.length) lead += " Datos al " + longDate(rows[rows.length - 1][0]) + (today < cur.b ? `; el promedio se completa el ${dayOf(cur.b)} de ${cur.name}.` : ".");
+  else if (rows.length) lead += ` El de ${cur.name} empieza a contar el ${dayOf(cur.a)} de ${cur.name}.`;
+  $("sLead").textContent = lead;
+  if (locked) {
+    SC = null;
+    $("slinkVal").textContent = "Con clave";
+    $("slinkSub").textContent = "Escribe la clave del equipo para verlo";
+    return;
+  }
+  $("fIn").value = nfree(SP.f); $("xIn").value = nfree(SP.x); $("tIn").checked = SP.t;
+  const c = sulfCalc(rows, w.a, w.b), prevC = curRows.length ? sulfCalc(prevRows, prev.a, prev.b) : null;
+  SC = c;
+  if (!c) {
+    for (const id of ["sVal", "sCu", "sTc", "slinkVal"]) $(id).textContent = "—";
+    $("receipt").textContent = ""; $("daysBody").textContent = ""; $("daysFoot").textContent = ""; $("sVig").hidden = true; $("sSpot").textContent = ""; qty();
+    return;
+  }
+  $("sVal").textContent = nf(c.mxn, 2);
+  $("sCu").textContent = "US$" + nf(c.cu, SP.t ? 2 : 4);
+  $("sTc").textContent = "$" + nf(c.tc, SP.t ? 2 : 4);
+  $("slinkVal").textContent = "$" + nf(c.mxn, 2);
+  $("slinkSub").textContent = `por kilo · últimos ${SP.d} días de ${w.name}`;
+  const lines = [
+    ["COMEX promedio, US$ por libra", nf(c.cu, SP.t ? 2 : 4), SP.t ? "Promedio exacto: " + nf(c.cuAvg, 4) : ""],
+    ["× 2.20462 = US$ por kilo de cobre", nf(c.kgCu, 4), ""],
+    ["× " + nfree(SP.f) + " de cobre en el sulfato", nf(c.part, 4), ""],
+    ["+ " + nfree(SP.x) + " de costo de proceso = US$ por kilo", nf(c.usd, 4), ""],
+    ["× " + nf(c.tc, SP.t ? 2 : 4) + " de dólar (FIX DOF promedio) = pesos por kilo", "$" + nf(c.mxn, 2), (SP.t ? "Promedio exacto: " + nf(c.tcAvg, 4) : "") + (c.fxFallback ? " Sin historial: uso el último dólar." : "")]
+  ];
+  const body = $("receipt"); body.textContent = "";
+  for (const [label, val, small] of lines) { const tr = document.createElement("tr"); tr.append(td(label, small), td(val)); body.appendChild(tr); }
+  const dates = [...new Set([...c.rows.map(r => r[0]), ...c.fx.map(r => r[0])])].sort();
+  const cuMap = new Map(c.rows), fxMap = new Map(c.fx), days = $("daysBody"); days.textContent = "";
+  for (const d of dates) {
+    const tr = document.createElement("tr");
+    tr.append(td(shortDate(d)), td(cuMap.has(d) ? nf(cuMap.get(d), 4) : "—"), td(fxMap.has(d) ? nf(fxMap.get(d), 4) : "—"));
+    days.appendChild(tr);
+  }
+  const foot = $("daysFoot"); foot.textContent = "";
+  const tr = document.createElement("tr");
+  tr.append(td("Promedio"), td(nf(c.cuAvg, 4) + " (" + c.rows.length + ")"), td(nf(c.tcAvg, 4) + " (" + c.fx.length + ")"));
+  foot.appendChild(tr);
+  const last = h[h.length - 1], spot = sulfCalc([last]);
+  $("sSpot").textContent = spot ? `Con el precio de hoy (COMEX US$${nf(spot.cu, SP.t ? 2 : 4)} y dólar $${nf(spot.tc, SP.t ? 2 : 4)} del ${tinyDate(last[0])}) saldría en $${nf(spot.mxn, 2)} por kilo.` : "";
+  $("sVig").hidden = !prevC;
+  if (prevC) $("sVig").textContent = `Con los últimos ${SP.d} días de ${prev.name} salía en $${nf(prevC.mxn, 2)} por kilo.`;
+  qty();
+  if (animate) { const el = $("sNum"); el.classList.remove("stamp"); void el.offsetWidth; el.classList.add("stamp"); }
+}
+function qty() {
+  const kg = num($("kgS").value), inp = $("kgS");
+  if (!SC || !isFinite(kg) || kg < 0) { $("sQty").textContent = "—"; $("sQtyNote").textContent = "Escribe cuántos kilos de sulfato."; inp.setAttribute("aria-invalid", String(!isFinite(kg) || kg < 0)); return; }
+  inp.removeAttribute("aria-invalid");
+  $("sQty").textContent = "$" + nf(kg * SC.mxn, 2);
+  $("sQtyNote").textContent = nf(kg, kg % 1 ? 1 : 0) + " kg × $" + nf(SC.mxn, 2) + " por kilo";
+  store.set("cobre:kgS", String($("kgS").value).trim());
+}
+function saveSP() { store.set("cobre:sulfato15", SP); }
+function onParam(el, key, lo, hi) {
+  const v = num(el.value);
+  if (!isFinite(v) || v < lo || v > hi) { el.setAttribute("aria-invalid", "true"); return; }
+  el.removeAttribute("aria-invalid"); SP[key] = v; saveSP(); renderSulfate(false);
+}
+async function unlock(pass) {
+  const b64 = s => Uint8Array.from(atob(s), ch => ch.charCodeAt(0));
+  const enc = new TextEncoder(), norm = String(pass).trim().toLowerCase().replace(/\s+/g, "");
+  const base = await crypto.subtle.importKey("raw", enc.encode(norm), "PBKDF2", false, ["deriveKey"]);
+  const key = await crypto.subtle.deriveKey({name: "PBKDF2", salt: b64(ENC.s), iterations: 250000, hash: "SHA-256"}, base, {name: "AES-GCM", length: 256}, false, ["decrypt"]);
+  const pt = await crypto.subtle.decrypt({name: "AES-GCM", iv: b64(ENC.i)}, key, b64(ENC.c));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+
+function recalc() {
+  const k = perKilo(), raw = String($("kg").value).trim().replace(",", "."), kg = raw === "" ? NaN : Number(raw);
+  for (const b of document.querySelectorAll(".presets button")) b.setAttribute("aria-pressed", String(Number(b.dataset.kg) === kg));
+  if (!k || !isFinite(kg) || kg < 0) { $("calcOut").textContent = "—"; $("calcNote").textContent = "Escribe cuántos kilos tienes."; return; }
+  $("calcOut").textContent = "$" + nf(kg * k, 0);
+  $("calcNote").textContent = nf(kg, kg % 1 ? 1 : 0) + " kg × $" + nf(k, 2) + " por kilo, a precio internacional";
+  store.set("cobre:kg", raw);
+}
+function render(animate) {
+  const h = DATA.h, last = h[h.length - 1], prev = h.length > 1 ? h[h.length - 2] : null;
+  const today = todayMty(), isToday = last[0] === today, gap = daysBetween(last[0], today);
+  const pct = prev ? ((last[1] - prev[1]) / prev[1]) * 100 : 0;
+  const dir = !prev || Math.abs(pct) < 0.05 ? "flat" : pct > 0 ? "up" : "down";
+  const when = isToday ? "hoy" : gap === 1 ? "ayer" : gap > 1 && gap < 7 ? "el " + DIAS[dObj(last[0]).getUTCDay()] : "el " + tinyDate(last[0]);
+  const verb = dir === "flat" ? (isToday ? "se mantiene" : "se mantuvo") : dir === "up" ? (isToday ? "sube" : "subió") : isToday ? "baja" : "bajó";
+  $("title").textContent = dir === "flat" ? `El cobre ${verb} ${when}` : `El cobre ${verb} ${nf(Math.abs(pct), 1)}% ${when}`;
+  $("sub").textContent = "Precio del " + longDate(last[0]) + " en COMEX" + (prev ? ", comparado con el " + shortDate(prev[0]) : "");
+  const k = perKilo();
+  $("mxkg").textContent = k ? nf(k, 0) : "—";
+  $("usdlb").textContent = "US$" + nf(last[1], 2);
+  const chip = $("chip");
+  chip.className = "chip " + dir;
+  chip.textContent = !prev ? "Sin dato previo" : dir === "flat" ? "Sin cambio" : (dir === "up" ? "▲ " : "▼ ") + nf(Math.abs(pct), 1) + "%";
+  $("lme").textContent = DATA.lme ? "US$" + nf(DATA.lme[1], 0) : "—";
+  $("lmed").textContent = DATA.lme ? "por tonelada · " + tinyDate(DATA.lme[0]) : "sin dato";
+  $("fx").textContent = DATA.fx ? "$" + nf(DATA.fx[1], 2) : "—";
+  $("fxd").textContent = DATA.fx ? "FIX (DOF) · " + tinyDate(DATA.fx[0]) : "sin dato";
+  const loadedAt = DATA.upd ? stamp(new Date(DATA.upd)) : "";
+  $("upd").textContent = loadedAt ? "Última carga de datos: " + loadedAt + (loadedAt.endsWith(".") ? "" : ".") : "";
+  $("src").textContent = DATA.src ? "Fuentes: " + DATA.src : "";
+  if (animate) { const el = $("num"); el.classList.remove("stamp"); void el.offsetWidth; el.classList.add("stamp"); }
+  drawChart();
+  recalc();
+  renderSulfate(animate);
+}
+function staleNote() {
+  const hrs = (Date.now() - updMs(DATA)) / 36e5;
+  return hrs > 36 ? " La carga diaria no ha corrido desde el " + stamp(new Date(DATA.upd)) + "." : "";
+}
+async function load(byUser) {
+  const b = $("refresh"); b.disabled = true;
+  setStatus("wait", byUser ? "Revisando los precios…" : "Buscando los precios más recientes…");
+  try {
+    const r = await fetch("data.json?v=" + Date.now(), {cache: "no-store"});
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    const d = clean(await r.json());
+    if (!d) throw new Error("datos");
+    lastLoad = Date.now();
+    const changed = JSON.stringify(d) !== JSON.stringify(DATA);
+    DATA = d; store.set("cobre:data", d);
+    if (changed) render(true);
+    const stale = staleNote();
+    setStatus(stale ? "warn" : "ok", stale ? stale.trim() : "Datos al día · cargados el " + stamp(new Date(DATA.upd)));
+  } catch (e) {
+    setStatus("warn", (navigator.onLine === false ? "Sin internet: muestro los últimos datos guardados." : "No pude revisar los precios nuevos. Muestro los últimos guardados.") + staleNote());
+  } finally { b.disabled = false; }
+}
+
+/* Install hints: Android shows its own prompt; iPhone needs Share › Add to Home Screen */
+const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+let installEvt = null;
+function showInstall(text, withButton) {
+  if (standalone || store.get("cobre:noinstall")) return;
+  $("installText").textContent = text; $("installBtn").hidden = !withButton; $("install").hidden = false;
+}
+addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEvt = e; showInstall("Instala Cobre hoy en tu celular.", true); });
+$("installBtn").addEventListener("click", async () => { if (!installEvt) return; installEvt.prompt(); try { await installEvt.userChoice; } catch (e) {} installEvt = null; $("install").hidden = true; });
+$("installClose").addEventListener("click", () => { $("install").hidden = true; store.set("cobre:noinstall", 1); });
+if (isIOS && !standalone) showInstall("Para instalarla: ábrela en Safari, toca Compartir y luego «Agregar a pantalla de inicio».", false);
+
+$("lockForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const btn = $("passBtn"), msg = $("passMsg"), pass = $("passIn").value;
+  if (!pass.trim()) { msg.textContent = "Escribe la clave."; return; }
+  btn.disabled = true; msg.textContent = "Revisando…";
+  try {
+    const p = await unlock(pass);
+    if (!validP(p)) throw new Error("valores");
+    P0 = {f: Number(p.f), x: Number(p.x)}; store.set("cobre:p0", P0);
+    SP.f = P0.f; SP.x = P0.x; saveSP();
+    $("passIn").value = ""; msg.textContent = "";
+    renderSulfate(true);
+  } catch (err) {
+    msg.textContent = window.crypto && crypto.subtle ? "La clave no es correcta. Revísala e inténtalo otra vez." : "Este navegador no puede abrir la clave. Abre la app en Safari o Chrome.";
+  } finally { btn.disabled = false; }
+});
+$("kg").addEventListener("input", recalc);
+$("kgS").addEventListener("input", qty);
+document.querySelector(".presets").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { $("kg").value = b.dataset.kg; recalc(); } });
+$("nMinus").addEventListener("click", () => { if (SP.d > 5) { SP.d--; saveSP(); renderSulfate(false); } });
+$("nPlus").addEventListener("click", () => { if (SP.d < 25) { SP.d++; saveSP(); renderSulfate(false); } });
+$("fIn").addEventListener("change", e => onParam(e.target, "f", 0.1, 0.4));
+$("xIn").addEventListener("change", e => onParam(e.target, "x", 0, 10));
+$("tIn").addEventListener("change", e => { SP.t = e.target.checked; saveSP(); renderSulfate(false); });
+$("sReset").addEventListener("click", () => { if (!P0) return; SP.d = 15; SP.t = true; SP.f = P0.f; SP.x = P0.x; saveSP(); for (const id of ["fIn", "xIn"]) $(id).removeAttribute("aria-invalid"); renderSulfate(true); });
+$("sForget").addEventListener("click", () => { P0 = null; SP.f = null; SP.x = null; store.del("cobre:p0"); store.del("cobre:sulfato15"); renderSulfate(false); });
+$("refresh").addEventListener("click", () => load(true));
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && Date.now() - lastLoad > 15 * 60e3) load(false); });
+const svgEl = $("chart");
+svgEl.addEventListener("pointermove", hover);
+svgEl.addEventListener("pointerdown", hover);
+svgEl.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") leave(); });
+const chartObserver = new ResizeObserver(() => drawChart());
+chartObserver.observe(svgEl);
+{ const k = store.get("cobre:kg"); if (k) $("kg").value = k; const ks = store.get("cobre:kgS"); if (ks) $("kgS").value = ks; }
+render(false);
+load(false);
+if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+}
+</script>
+</body>
+</html>
