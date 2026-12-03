@@ -1,6 +1,6 @@
 # Cobre hoy
 
-App para el celular con el precio del cobre (COMEX y LME), el tipo de cambio FIX publicado en el DOF y el precio del sulfato de cobre con la fórmula de compra (promedio de los últimos 15 días del mes).
+App para el celular con el precio del cobre (COMEX y LME), el tipo de cambio FIX publicado en el DOF y el precio del sulfato de cobre con la fórmula de compra (promedio de los últimos 15 días hábiles del mes anterior).
 
 ## Cómo instalarla
 

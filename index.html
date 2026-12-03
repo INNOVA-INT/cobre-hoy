@@ -188,7 +188,7 @@ a{color:var(--cu-text);font-weight:600}
     </details>
     <details><summary>Ajustar la fórmula</summary>
      <div class="cfg">
-      <div><label id="nLbl">Últimos días del mes a promediar</label><div class="step" role="group" aria-labelledby="nLbl"><button type="button" id="nMinus" aria-label="Menos días">−</button><output id="nOut">15</output><button type="button" id="nPlus" aria-label="Más días">+</button></div></div>
+      <div><label id="nLbl">Días hábiles del mes anterior a promediar</label><div class="step" role="group" aria-labelledby="nLbl"><button type="button" id="nMinus" aria-label="Menos días">−</button><output id="nOut">15</output><button type="button" id="nPlus" aria-label="Más días">+</button></div></div>
       <div><label for="fIn">Cobre en el sulfato (factor)</label><input id="fIn" type="text" inputmode="decimal" autocomplete="off"></div>
       <div><label for="xIn">Costo de proceso (US$ por kilo)</label><input id="xIn" type="text" inputmode="decimal" autocomplete="off"></div>
      </div>
@@ -197,7 +197,7 @@ a{color:var(--cu-text);font-weight:600}
     </details>
    </div>
   </div>
-  <p class="note">Cómo se calcula: se promedian el COMEX y el tipo de cambio FIX publicado en el DOF de los últimos 15 días del mes en curso, y se aplica la fórmula (factor de cobre × COMEX × 2.20462 + costo de proceso) × tipo de cambio.</p>
+  <p class="note">Cómo se calcula: se promedian el COMEX y el tipo de cambio FIX publicado en el DOF de los últimos 15 días hábiles (de lunes a viernes) del mes anterior, y ese precio se respeta todo el mes. Si un día no hay dato, por ejemplo en un día festivo, se promedia con los que sí hay. Se aplica la fórmula (factor de cobre × COMEX × 2.20462 + costo de proceso) × tipo de cambio.</p>
  </div>
 </section>
 <section class="band calc">
@@ -227,7 +227,7 @@ a{color:var(--cu-text);font-weight:600}
   <p class="note">El cobre es el precio de referencia de los futuros COMEX, pasado a pesos con el tipo de cambio FIX. No es una oferta de compra.</p>
  </div>
 </section>
-<script type="application/json" id="seed">{"v":1,"upd":"2026-12-01T13:46:00-06:00","h":[["2026-11-02",6.53],["2026-11-03",6.38],["2026-11-04",6.39],["2026-11-05",6.24],["2026-11-06",6.22],["2026-11-09",6.33],["2026-11-10",6.24],["2026-11-11",6.27],["2026-11-12",6.18],["2026-11-13",6.0905],["2026-11-16",6.0075],["2026-11-17",5.986],["2026-11-18",5.6685],["2026-11-19",5.6335],["2026-11-20",5.485],["2026-11-23",5.634],["2026-11-24",5.453],["2026-11-25",5.4215],["2026-11-26",5.364],["2026-11-27",5.6005],["2026-11-30",5.5455],["2026-12-01",5.5943]],"fxh":[["2026-11-13",18.6188],["2026-11-17",18.5525],["2026-11-18",18.4677],["2026-11-19",18.6723],["2026-11-20",19.027],["2026-11-23",19.0228],["2026-11-24",19.1648],["2026-11-25",19.3668],["2026-11-26",19.704],["2026-11-27",19.7203],["2026-11-30",19.6598],["2026-12-01",19.7268]],"lme":["2026-12-01",12265],"fx":["2026-12-01",19.7268],"src":"COMEX: Investing.com (Futuros cobre HGH7) · Dólar: DOF/Banxico · LME: Wallstreetcn/Longbridge (cierre 1-dic)"}</script>
+<script type="application/json" id="seed">{"v":1,"upd":"2026-12-02T13:45:00-06:00","h":[["2026-11-02",6.53],["2026-11-03",6.38],["2026-11-04",6.39],["2026-11-05",6.24],["2026-11-06",6.22],["2026-11-09",6.33],["2026-11-10",6.24],["2026-11-11",6.27],["2026-11-12",6.18],["2026-11-13",6.0905],["2026-11-16",6.0075],["2026-11-17",5.986],["2026-11-18",5.6685],["2026-11-19",5.6335],["2026-11-20",5.485],["2026-11-23",5.634],["2026-11-24",5.453],["2026-11-25",5.4215],["2026-11-26",5.364],["2026-11-27",5.6005],["2026-11-30",5.5455],["2026-12-01",5.587],["2026-12-02",5.6688]],"fxh":[["2026-11-09",18.6297],["2026-11-10",18.5983],["2026-11-11",18.6678],["2026-11-12",18.6192],["2026-11-13",18.6188],["2026-11-17",18.5525],["2026-11-18",18.4677],["2026-11-19",18.6723],["2026-11-20",19.027],["2026-11-23",19.0228],["2026-11-24",19.1648],["2026-11-25",19.3668],["2026-11-26",19.704],["2026-11-27",19.7203],["2026-11-30",19.6598],["2026-12-01",19.7268],["2026-12-02",19.6533]],"lme":["2026-12-01",12265],"fx":["2026-12-02",19.6533],"src":"COMEX: Investing.com (Futuros cobre HGH7) · Dólar: DOF/Banxico · LME: Wallstreetcn/Longbridge (cierre 1-dic)"}</script>
 <script>
 {
 /* The team values of the purchase formula travel encrypted (AES-GCM, key from the team password with PBKDF2). */
@@ -348,7 +348,7 @@ function hover(ev) {
 }
 function leave() { $("tip").style.opacity = "0"; const g = $("chart").querySelector("#hov"); if (g) g.style.display = "none"; }
 
-/* Sulfate: (factor × COMEX avg US$/lb × 2.20462 + process cost) × FIX DOF avg, over the last days of the month */
+/* Sulfate: (factor × COMEX avg US$/lb × 2.20462 + process cost) × FIX DOF avg, over the previous month's last business days */
 function sulfCalc(rows, a, b) {
   if (!rows.length) return null;
   a = a || rows[0][0]; b = b || rows[rows.length - 1][0];
@@ -362,11 +362,13 @@ function sulfCalc(rows, a, b) {
   return {a, b, rows, fx, fxFallback, cuAvg, tcAvg, cu, tc, kgCu, part, usd, mxn: usd * tc};
 }
 const ymd = (y, m, d) => y + "-" + String(m).padStart(2, "0") + "-" + String(d).padStart(2, "0");
-function monthWindow(y, m) {
-  const last = new Date(Date.UTC(y, m, 0)).getUTCDate();
-  return {a: ymd(y, m, Math.max(1, last - SP.d + 1)), b: ymd(y, m, last), name: MESES[m - 1]};
+/* Last SP.d business days (Monday to Friday) of month (y, m). A month's price uses the previous month's window. */
+function bizWindow(y, m) {
+  const last = new Date(Date.UTC(y, m, 0)).getUTCDate(), days = [];
+  for (let d = last; d >= 1 && days.length < SP.d; d--) { const wd = new Date(Date.UTC(y, m - 1, d)).getUTCDay(); if (wd !== 0 && wd !== 6) days.push(d); }
+  return {a: ymd(y, m, days[days.length - 1]), b: ymd(y, m, days[0]), n: days.length, name: MESES[m - 1]};
 }
-function windowRows(w) { return DATA.h.filter(r => r[0] >= w.a && r[0] <= w.b); }
+function windowRows(w, upTo) { return DATA.h.filter(r => r[0] >= w.a && r[0] <= w.b && (!upTo || r[0] <= upTo)); }
 function td(text, small) {
   const c = document.createElement("td"); c.textContent = text;
   if (small) { const s = document.createElement("small"); s.textContent = small; c.appendChild(s); }
@@ -374,18 +376,15 @@ function td(text, small) {
 }
 function renderSulfate(animate) {
   const h = DATA.h, today = todayMty(), y = Number(today.slice(0, 4)), m = Number(today.slice(5, 7));
-  const cur = monthWindow(y, m), prev = monthWindow(m === 1 ? y - 1 : y, m === 1 ? 12 : m - 1);
-  const curRows = windowRows(cur), prevRows = windowRows(prev);
-  const w = curRows.length ? cur : prev, rows = curRows.length ? curRows : prevRows;
+  const w = bizWindow(m === 1 ? y - 1 : y, m === 1 ? 12 : m - 1), rows = windowRows(w);
+  const nextW = bizWindow(y, m), nextRows = windowRows(nextW, today), curName = MESES[m - 1], nextName = MESES[m % 12];
   const dayOf = s => dObj(s).getUTCDate();
   const locked = !P0;
   $("lock").hidden = !locked; $("sBody").hidden = locked;
   $("nOut").textContent = String(SP.d);
-  let lead = rows.length
-    ? `Promedio de los últimos ${SP.d} días de ${w.name} (del ${dayOf(w.a)} al ${dayOf(w.b)}): ${rows.length} días con precio COMEX y ${DATA.fxh.filter(r => r[0] >= w.a && r[0] <= w.b).length} con tipo de cambio.`
-    : `Todavía no hay datos de los últimos ${SP.d} días de ${prev.name}.`;
-  if (rows.length && curRows.length) lead += " Datos al " + longDate(rows[rows.length - 1][0]) + (today < cur.b ? `; el promedio se completa el ${dayOf(cur.b)} de ${cur.name}.` : ".");
-  else if (rows.length) lead += ` El de ${cur.name} empieza a contar el ${dayOf(cur.a)} de ${cur.name}.`;
+  const lead = rows.length
+    ? `Precio de ${curName}: promedio de los últimos ${w.n} días hábiles de ${w.name} (del ${dayOf(w.a)} al ${dayOf(w.b)}), con ${rows.length} días de precio COMEX y ${DATA.fxh.filter(r => r[0] >= w.a && r[0] <= w.b).length} de tipo de cambio. Se respeta todo ${curName}.`
+    : `Todavía no hay datos de los últimos ${w.n} días hábiles de ${w.name}.`;
   $("sLead").textContent = lead;
   if (locked) {
     SC = null;
@@ -394,7 +393,7 @@ function renderSulfate(animate) {
     return;
   }
   $("fIn").value = nfree(SP.f); $("xIn").value = nfree(SP.x); $("tIn").checked = SP.t;
-  const c = sulfCalc(rows, w.a, w.b), prevC = curRows.length ? sulfCalc(prevRows, prev.a, prev.b) : null;
+  const c = sulfCalc(rows, w.a, w.b), nextC = nextRows.length ? sulfCalc(nextRows, nextW.a, today < nextW.b ? today : nextW.b) : null;
   SC = c;
   if (!c) {
     for (const id of ["sVal", "sCu", "sTc", "slinkVal"]) $(id).textContent = "—";
@@ -405,7 +404,7 @@ function renderSulfate(animate) {
   $("sCu").textContent = "US$" + nf(c.cu, SP.t ? 2 : 4);
   $("sTc").textContent = "$" + nf(c.tc, SP.t ? 2 : 4);
   $("slinkVal").textContent = "$" + nf(c.mxn, 2);
-  $("slinkSub").textContent = `por kilo · últimos ${SP.d} días de ${w.name}`;
+  $("slinkSub").textContent = `por kilo · precio de ${curName}`;
   const lines = [
     ["COMEX promedio, US$ por libra", nf(c.cu, SP.t ? 2 : 4), SP.t ? "Promedio exacto: " + nf(c.cuAvg, 4) : ""],
     ["× 2.20462 = US$ por kilo de cobre", nf(c.kgCu, 4), ""],
@@ -428,8 +427,8 @@ function renderSulfate(animate) {
   foot.appendChild(tr);
   const last = h[h.length - 1], spot = sulfCalc([last]);
   $("sSpot").textContent = spot ? `Con el precio de hoy (COMEX US$${nf(spot.cu, SP.t ? 2 : 4)} y dólar $${nf(spot.tc, SP.t ? 2 : 4)} del ${tinyDate(last[0])}) saldría en $${nf(spot.mxn, 2)} por kilo.` : "";
-  $("sVig").hidden = !prevC;
-  if (prevC) $("sVig").textContent = `Con los últimos ${SP.d} días de ${prev.name} salía en $${nf(prevC.mxn, 2)} por kilo.`;
+  $("sVig").hidden = !nextC;
+  if (nextC) $("sVig").textContent = `Así va el de ${nextName}: con ${nextRows.length} de los últimos ${nextW.n} días hábiles de ${curName} saldría en $${nf(nextC.mxn, 2)} por kilo.`;
   qty();
   if (animate) { const el = $("sNum"); el.classList.remove("stamp"); void el.offsetWidth; el.classList.add("stamp"); }
 }
@@ -437,7 +436,7 @@ function qty() {
   const kg = num($("kgS").value), inp = $("kgS");
   if (!SC || !isFinite(kg) || kg < 0) { $("sQty").textContent = "—"; $("sQtyNote").textContent = "Escribe cuántos kilos de sulfato."; inp.setAttribute("aria-invalid", String(!isFinite(kg) || kg < 0)); return; }
   inp.removeAttribute("aria-invalid");
-  $("sQty").textContent = "$" + nf(kg * SC.mxn, 2);
+  $("sQty").textContent = "$" + nf(kg * (Math.round(SC.mxn * 100) / 100), 2);
   $("sQtyNote").textContent = nf(kg, kg % 1 ? 1 : 0) + " kg × $" + nf(SC.mxn, 2) + " por kilo";
   store.set("cobre:kgS", String($("kgS").value).trim());
 }
